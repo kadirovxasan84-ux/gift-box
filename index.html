@@ -7,383 +7,292 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-border: #233044;
-      --text: #eef3fa;
-      --muted: #8b9bb4;
+      --bg: #080c14;
+      --panel: #101724;
+      --card: #141d2d;
+      --border: #24334a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --vip-1: #ec4899;
-      --vip-2: #f97316;
+      --ok: #22c55e;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 18px 14px 36px;
+      padding: 16px 14px 36px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #162236 0%, var(--bg) 58%);
+      background:
+        radial-gradient(900px 380px at 50% -80px, rgba(56, 189, 248, 0.18), transparent 60%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
 
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-    }
+    .app { max-width: 520px; margin: 0 auto; }
 
-    .header {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(16, 23, 36, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      margin-bottom: 12px;
     }
 
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+    .brand { display: flex; align-items: center; gap: 11px; }
+
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 20px;
       background: linear-gradient(135deg, #38bdf8, #6366f1);
-      display: grid;
-      place-items: center;
-      font-size: 20px;
       box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
 
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .pill {
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.3);
+    .badge-live {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; color: #4ade80;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
       white-space: nowrap;
     }
 
+    .badge-live::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok); box-shadow: 0 0 8px var(--ok);
+    }
+
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 5px;
-      border-radius: 14px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 5px; border-radius: 14px;
+      background: var(--panel); border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
     .tab {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 8px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      transition: 0.18s ease;
+      border: 0; background: transparent; color: var(--muted);
+      padding: 9px 8px; border-radius: 10px;
+      font-weight: 700; font-size: 13px; cursor: pointer;
     }
 
-    .tab.active {
-      background: #3ea6e8;
-      color: #06101a;
-    }
+    .tab.active { background: var(--accent); color: #05111b; }
 
     .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .item {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 11px;
-      cursor: pointer;
-      transition: 0.18s ease;
-      position: relative;
-      text-align: left;
-      color: inherit;
+    .card {
+      position: relative; text-align: left; color: inherit;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .item:hover {
-      border-color: #4b658d;
-      transform: translateY(-1px);
-    }
-
-    .item.selected {
+    .card:hover { transform: translateY(-1px); border-color: #3b5275; }
+    .card.selected {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent), 0 10px 24px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 0 1px var(--accent), 0 12px 26px rgba(56, 189, 248, 0.14);
     }
 
-    .banner {
-      height: 82px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #fff;
-      margin-bottom: 10px;
-      letter-spacing: 0.3px;
+    .art {
+      height: 88px; border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      margin-bottom: 10px; color: #fff; font-weight: 800;
     }
 
-    .banner.gift { background: linear-gradient(135deg, #22c55e, #06b6d4); }
-    .banner.vip  { background: linear-gradient(135deg, var(--vip-1), var(--vip-2)); }
-    .banner.star { background: linear-gradient(135deg, #f59e0b, #eab308); color: #161204; }
-    .banner.prem { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+    .art.gift { background: linear-gradient(135deg, #16a34a, #0891b2); }
+    .art.vip  { background: linear-gradient(135deg, #db2777, #ea580c); }
+    .art.star { background: linear-gradient(135deg, #d97706, #eab308); color: #141004; }
+    .art.prem { background: linear-gradient(135deg, #7c3aed, #2563eb); }
 
-    .badge {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(11, 15, 23, 0.72);
-      color: #fff;
-      backdrop-filter: blur(6px);
+    .art-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .chip {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(8, 12, 20, 0.45); color: #fff;
     }
 
-    .title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 3px;
+    .art-title { font-size: 17px; letter-spacing: 0.2px; }
+    .title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .desc { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+
+    .price-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .price { font-size: 13px; font-weight: 800; color: #7dd3fc; }
+    .hint { font-size: 10px; color: var(--muted); }
+
+    .checkout {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 13px; display: grid; gap: 10px;
     }
 
-    .meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0 0 6px;
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .label { font-size: 13px; color: var(--muted); }
+
+    .qty {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #0b1019; border: 1px solid var(--border);
+      border-radius: 10px; padding: 4px 8px;
     }
 
-    .price {
-      font-size: 13px;
-      font-weight: 700;
-      color: #7dd3fc;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 13px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .qty-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #0d131d;
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 4px 8px;
-    }
-
-    .qty-box button {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      border: 0;
-      background: #1e293b;
-      color: var(--text);
-      font-size: 16px;
-      cursor: pointer;
+    .qty button {
+      width: 26px; height: 26px; border-radius: 7px; border: 0;
+      background: #1e293b; color: var(--text); font-size: 16px; cursor: pointer;
     }
 
     input {
-      width: 100%;
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      background: #0d131d;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
+      width: 100%; padding: 12px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0b1019;
+      color: var(--text); font-size: 14px; outline: none;
     }
 
-    input:focus {
-      border-color: var(--accent);
+    input:focus { border-color: var(--accent); }
+
+    .summary {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 4px; border-top: 1px dashed rgba(148, 163, 184, 0.2);
     }
 
-    .total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      color: var(--muted);
-      padding-top: 2px;
+    .summary strong { font-size: 16px; }
+
+    .btn {
+      width: 100%; padding: 13px 16px; border-radius: 12px; border: 0;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      color: #05111b; font-size: 15px; font-weight: 800; cursor: pointer;
     }
 
-    .total strong {
-      color: var(--text);
-      font-size: 16px;
-    }
-
-    .submit {
-      width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 0;
-      background: linear-gradient(90deg, #38bdf8, #0ea5e9);
-      color: #05111b;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .status {
-      font-size: 12px;
-      color: #4ade80;
-      min-height: 16px;
-      text-align: center;
-    }
+    .msg { font-size: 12px; color: var(--muted); text-align: center; min-height: 16px; }
+    .msg.err { color: #f87171; }
+    .msg.ok  { color: #4ade80; }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
+    <div class="topbar">
       <div class="brand">
-        <div class="brand-logo">🎁</div>
+        <div class="logo">🎁</div>
         <div>
-          <h1>Gift Box</h1>
-          <p>Моментальная доставка в Telegram</p>
+          <h1>Gift Box Store</h1>
+          <p>Автовыдача • Оплата через канал</p>
         </div>
       </div>
-      <span class="pill">Online</span>
+      <span class="badge-live">24/7</span>
     </div>
 
     <div class="tabs" id="tabs">
-      <button class="tab" data-tab="stars">Stars</button>
-      <button class="tab" data-tab="premium">Premium</button>
-      <button class="tab active" data-tab="gifts">Gifts</button>
+      <button type="button" class="tab" data-tab="stars">Stars</button>
+      <button type="button" class="tab active" data-tab="premium">Premium</button>
+      <button type="button" class="tab" data-tab="gifts">Gifts</button>
     </div>
 
     <div class="grid" id="grid"></div>
 
-    <div class="panel">
+    <div class="checkout">
       <div class="row">
-        <span style="font-size:13px;color:var(--muted)">Количество</span>
-        <div class="qty-box">
+        <span class="label">Количество</span>
+        <div class="qty">
           <button type="button" id="minus">−</button>
           <span id="qty">1</span>
           <button type="button" id="plus">+</button>
         </div>
       </div>
 
-      <input id="username" type="text" placeholder="@username получателя" autocomplete="off" />
+      <input id="recipient" type="text" placeholder="@username получателя" autocomplete="off" />
 
-      <div class="total">
-        <span>Итого к оплате</span>
-        <strong id="total">240 000 сум</strong>
+      <div class="summary">
+        <span class="label">Итого</span>
+        <strong id="total">185 000 сум</strong>
       </div>
 
-      <button class="submit" id="submitBtn" type="button">Оформить заказ</button>
-      <div class="status" id="status"></div>
+      <button type="button" class="btn" id="orderBtn">Оформить заказ</button>
+      <div class="msg" id="msg">Переход откроет ваш Telegram-канал</div>
     </div>
   </div>
 
   <script>
+    // Замени на username вашего канала без @ (например: "giftbox_uz")
+    const CHANNEL_USERNAME = "CHANNEL_USERNAME";
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const CATALOG = {
-      gifts: [
-        { id: "gift-box", title: "Gift Box", meta: "Случайный подарок", price: 95000, banner: "Gift Box", cls: "gift", badge: "HIT" },
-        { id: "vip-box",  title: "VIP Box",  meta: "Редкий коллекционный", price: 240000, banner: "VIP Box", cls: "vip", badge: "TOP" }
+    const ITEMS = {
+      premium: [
+        { id: "p3",  art: "3M",  chip: "POP",  cls: "prem", title: "Premium 3 мес",  desc: "Активация по тегу", price: 185000, note: "15 мин" },
+        { id: "p12", art: "12M", chip: "-20%", cls: "prem", title: "Premium 12 мес", desc: "Годовая подписка",   price: 620000, note: "Выгодно" }
       ],
       stars: [
-        { id: "stars-100", title: "100 Stars", meta: "На баланс аккаунта", price: 28000, banner: "★ 100", cls: "star", badge: "FAST" },
-        { id: "stars-500", title: "500 Stars", meta: "Выгодный пакет", price: 132000, banner: "★ 500", cls: "star", badge: "-6%" }
+        { id: "s100", art: "★ 100", chip: "FAST", cls: "star", title: "100 Stars", desc: "На баланс Telegram", price: 28000,  note: "Моментально" },
+        { id: "s500", art: "★ 500", chip: "TOP",  cls: "star", title: "500 Stars", desc: "Пакет для подарков", price: 132000, note: "Экономия" }
       ],
-      premium: [
-        { id: "prem-3m",  title: "Premium 3 мес.",  meta: "Активация по тегу", price: 185000, banner: "3M",  cls: "prem", badge: "POP" },
-        { id: "prem-12m", title: "Premium 12 мес.", meta: "Годовая подписка",   price: 620000, banner: "12M", cls: "prem", badge: "SAVE" }
+      gifts: [
+        { id: "g1",  art: "Gift", chip: "HIT", cls: "gift", title: "Gift Box", desc: "Базовый бокс",     price: 95000,  note: "В наличии" },
+        { id: "g2",  art: "VIP",  chip: "RARE", cls: "vip",  title: "VIP Box",  desc: "Коллекционный",    price: 240000, note: "Лимит" }
       ]
     };
 
-    let activeTab = "gifts";
-    let selectedId = "vip-box";
+    let tab = "premium";
+    let selectedId = "p3";
     let qty = 1;
 
-    const gridEl = document.getElementById("grid");
+    const grid = document.getElementById("grid");
     const qtyEl = document.getElementById("qty");
     const totalEl = document.getElementById("total");
-    const statusEl = document.getElementById("status");
-    const usernameEl = document.getElementById("username");
+    const recipientEl = document.getElementById("recipient");
+    const msgEl = document.getElementById("msg");
 
     const fmt = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " сум";
 
-    function getSelectedItem() {
-      const list = CATALOG[activeTab];
+    function currentItem() {
+      const list = ITEMS[tab];
       return list.find((x) => x.id === selectedId) || list[0];
     }
 
     function render() {
-      const items = CATALOG[activeTab];
-      if (!items.some((x) => x.id === selectedId)) {
-        selectedId = items[0].id;
-      }
+      const list = ITEMS[tab];
+      if (!list.some((x) => x.id === selectedId)) selectedId = list[0].id;
 
-      gridEl.innerHTML = items.map((item) => `
-        <button type="button" class="item ${item.id === selectedId ? "selected" : ""}" data-id="${item.id}">
-          <div class="banner ${item.cls}">${item.banner}</div>
-          <span class="badge">${item.badge}</span>
-          <div class="title">${item.title}</div>
-          <div class="meta">${item.meta}</div>
-          <div class="price">${fmt(item.price)}</div>
+      grid.innerHTML = list.map((it) => `
+        <button type="button" class="card ${it.id === selectedId ? "selected" : ""}" data-id="${it.id}">
+          <div class="art ${it.cls}">
+            <div class="art-top"><span>GIFT BOX</span><span class="chip">${it.chip}</span></div>
+            <div class="art-title">${it.art}</div>
+          </div>
+          <div class="title">${it.title}</div>
+          <div class="desc">${it.desc}</div>
+          <div class="price-row">
+            <span class="price">${fmt(it.price)}</span>
+            <span class="hint">${it.note}</span>
+          </div>
         </button>
       `).join("");
 
       qtyEl.textContent = qty;
-      totalEl.textContent = fmt(getSelectedItem().price * qty);
+      totalEl.textContent = fmt(currentItem().price * qty);
     }
 
     document.getElementById("tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
       if (!btn) return;
-      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      activeTab = btn.dataset.tab;
+      tab = btn.dataset.tab;
       render();
     });
 
-    gridEl.addEventListener("click", (e) => {
-      const card = e.target.closest(".item");
+    grid.addEventListener("click", (e) => {
+      const card = e.target.closest(".card");
       if (!card) return;
       selectedId = card.dataset.id;
       render();
@@ -399,30 +308,35 @@
       render();
     });
 
-    document.getElementById("submitBtn").addEventListener("click", () => {
-      const raw = usernameEl.value.trim();
-      const username = raw ? (raw.startsWith("@") ? raw : "@" + raw) : "";
-      if (!username || username.length < 2) {
-        statusEl.style.color = "#f87171";
-        statusEl.textContent = "Введите корректный @username получателя";
+    document.getElementById("orderBtn").addEventListener("click", async () => {
+      const raw = recipientEl.value.trim().replace(/^@+/, "");
+      if (raw.length < 2) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Укажите @username получателя";
         return;
       }
 
-      const item = getSelectedItem();
-      const payload = {
-        category: activeTab,
-        item_id: item.id,
-        title: item.title,
-        qty,
-        total_uzs: item.price * qty,
-        recipient: username
-      };
+      if (CHANNEL_USERNAME === "CHANNEL_USERNAME") {
+        msgEl.className = "msg err";
+        msgEl.textContent = "Вставьте username вашего канала в CHANNEL_USERNAME";
+        return;
+      }
 
-      if (tg?.initDataUnsafe?.user) {
-        tg.sendData(JSON.stringify(payload));
+      const item = currentItem();
+      const summary = `Заказ Gift Box: ${item.title} ×${qty}, получатель @${raw}, сумма ${fmt(item.price * qty)}`;
+
+      try {
+        await navigator.clipboard?.writeText(summary);
+      } catch (_) {}
+
+      msgEl.className = "msg ok";
+      msgEl.textContent = "Данные скопированы — открываем канал...";
+
+      const url = `https://t.me/${CHANNEL_USERNAME}`;
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
       } else {
-        statusEl.style.color = "#4ade80";
-        statusEl.textContent = `Заказ готов: ${item.title} ×${qty} для ${username} (${fmt(payload.total_uzs)})`;
+        window.open(url, "_blank", "noopener,noreferrer");
       }
     });
 
