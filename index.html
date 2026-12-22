@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Box</title>
+  <link rel="icon" href="data:," />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #181f2c;
+      --text: #f3f6fb;
+      --muted: #9aa6b8;
+      --accent: #4ea8de;
+      --tone: linear-gradient(135deg, #2b5876, #4e4376);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app { max-width: 520px; margin: 0 auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px; border: 0; border-radius: 10px;
+      background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: #081018; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .item {
+      background: var(--card); border-radius: 12px; padding: 12px; cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .item.selected { border-color: var(--accent); }
+    .art {
+      height: 64px; border-radius: 8px; background: var(--tone);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; margin-bottom: 8px;
+    }
+    .price { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    input, button.send {
+      width: 100%; padding: 12px; border-radius: 10px; border: 0; font-size: 15px;
+    }
+    input { background: var(--card); color: var(--text); margin-bottom: 10px; }
+    button.send { background: var(--accent); color: #081018; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="tabs">
+      <button class="tab active" data-tab="stars">Stars</button>
+      <button class="tab" data-tab="premium">Premium</button>
+      <button class="tab" data-tab="gifts">Gifts</button>
+    </div>
+    <div id="catalog" class="grid"></div>
+    <input id="recipient" type="text" placeholder="@username получателя" />
+    <button id="checkout" class="send">Оформить заказ</button>
+  </div>
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) tg.ready();
+
+    const DATA = {
+      stars: [
+        { id: "s100", title: "100 Stars", price: 26000, tone: "linear-gradient(135deg,#f7971e,#ffd200)" },
+        { id: "s250", title: "250 Stars", price: 65000, tone: "linear-gradient(135deg,#ff9966,#ff5e62)" }
+      ],
+      premium: [
+        { id: "p3", title: "Premium 3 мес", price: 185000, tone: "linear-gradient(135deg,#667eea,#764ba2)" },
+        { id: "p12", title: "Premium 12 мес", price: 620000, tone: "linear-gradient(135deg,#36d1dc,#5b86e5)" }
+      ],
+      gifts: [
+        { id: "g1", title: "Gift Box", price: 95000, tone: "linear-gradient(135deg,#11998e,#38ef7d)" },
+        { id: "g2", title: "VIP Box", price: 240000, tone: "linear-gradient(135deg,#ee0979,#ff6a00)" }
+      ]
+    };
+
+    let currentTab = "stars";
+    let selectedId = DATA.stars[0].id;
+
+    const catalogEl = document.getElementById("catalog");
+    const fmt = (n) => n.toLocaleString("ru-RU") + " сум";
+
+    function render() {
+      const list = DATA[currentTab];
+      if (!list.some((x) => x.id === selectedId)) selectedId = list[0].id;
+      catalogEl.innerHTML = list.map((item) => `
+        <div class="item ${item.id === selectedId ? "selected" : ""}" data-id="${item.id}">
+          <div class="art" style="--tone:${item.tone}">${item.title}</div>
+          <div>${item.title}</div>
+          <div class="price">${fmt(item.price)}</div>
+        </div>
+      `).join("");
+
+      catalogEl.querySelectorAll(".item").forEach((el) => {
+        el.onclick = () => { selectedId = el.dataset.id; render(); };
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      };
+    });
+
+    document.getElementById("checkout").onclick = () => {
+      const recipient = document.getElementById("recipient").value.trim();
+      const item = DATA[currentTab].find((x) => x.id === selectedId);
+      const payload = JSON.stringify({ category: currentTab, item, recipient });
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(payload);
+      } else {
+        alert("Заказ: " + payload);
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
